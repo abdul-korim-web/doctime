@@ -1,5 +1,6 @@
 import DoctorCardSection from "./DoctorCardSection";
 import FindDoctorHero from "./FindDoctorHero";
+import SpecialistHelpBanner from "./SpecialistHelpBanner";
 
 
 export default function FindDoctorLayout() {
@@ -7,6 +8,7 @@ export default function FindDoctorLayout() {
 <div>
     <FindDoctorHero/>
     <DoctorCardSection/>
+    <SpecialistHelpBanner/>
 </div>
 )
 }
