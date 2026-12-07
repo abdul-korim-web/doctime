@@ -1,5 +1,10 @@
-import ViewDoctorHero from '@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorHero'
-import React from 'react'
+import React from "react";
+import ViewDoctorHero from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorHero";
+import ViewDoctorAbout from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorAbout";
+import ViewDoctorConditions from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorConditions";
+import ViewDoctorCredentials from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorCredentials";
+import ViewDoctorReviews from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorReviews";
+import ViewDoctorBookingSidebar from "@/components/FindDoctorLayout/ViewDoctorProfile/ViewDoctorBookingSidebar";
 
 export default function page() {
   const doctorData = {
@@ -92,8 +97,30 @@ export default function page() {
     ],
     nextAvailable: "Today, 02:15 PM",
     slots: ["02:15 PM", "03:45 PM", "04:30 PM"],
-  }
+  };
+
   return (
-    <ViewDoctorHero doctorData= {doctorData}/>
-  )
+    <main className="w-full min-h-screen bg-[#F4F7FC] dark:bg-slate-950 pb-14 transition-colors">
+      {/* Top Doctor Hero Section */}
+      <ViewDoctorHero doctorData={doctorData} />
+
+      {/* Main 12-Column Profile Content & Sticky Booking Sidebar */}
+      <div className="mx-auto max-w-[1320px] px-4 pt-2 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+          {/* Left Column: About, Conditions, Credentials & Reviews */}
+          <div className="lg:col-span-8 space-y-6">
+            <ViewDoctorAbout doctorData={doctorData} />
+            <ViewDoctorConditions doctorData={doctorData} />
+            <ViewDoctorCredentials doctorData={doctorData} />
+            <ViewDoctorReviews doctorData={doctorData} />
+          </div>
+
+          {/* Right Column: Sticky Appointment Booking Sidebar */}
+          <div className="lg:col-span-4 lg:sticky lg:top-6">
+            <ViewDoctorBookingSidebar doctorData={doctorData} />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
 }
