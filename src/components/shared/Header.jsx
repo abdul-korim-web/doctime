@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   PhoneCall,
@@ -9,12 +10,13 @@ import {
   Hospital,
   Siren,
   LayoutDashboard,
+  LogOut,
 } from "lucide-react";
 
 import NavigationLink from "./navigation-link";
 import MobileNavigation from "./mobile-navigation";
 import ThemeToggle from "../theme/theme-toggle";
-import { useSession } from "@/lib/auth-client";
+import { useSession, signOut } from "@/lib/auth-client";
 
 const navigation = [
   { label: "Find a Doctor", href: "/doctors", active: true },
@@ -26,8 +28,8 @@ const navigation = [
 
 // Return role-specific dashboard route
 function getDashboardHref(role) {
-  // if (role === "root_admin") return "/admin/dashboard";
-  // if (role === "doctor") return "/doctor/dashboard";
+  if (role === "root_admin") return "/admin/dashboard";
+  if (role === "doctor") return "/doctor/dashboard";
   return "/dashboard";
 }
 
@@ -40,12 +42,34 @@ function getUserInitials(name) {
 }
 
 export default function Header() {
+  const router = useRouter();
   const { data, isPending } = useSession();
   const user = data?.user;
+
   const [imgError, setImgError] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const dashboardHref = getDashboardHref(user?.role);
   const hasValidAvatar = Boolean(user?.image) && !imgError;
+
+  // Sign out current user via Better Auth and redirect to login
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await signOut({
+        fetchOptions: {
+          onSuccess: () => {
+            router.replace("/login");
+            router.refresh();
+          },
+        },
+      });
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <header
@@ -124,37 +148,52 @@ export default function Header() {
           {isPending ? (
             <div className="h-9 w-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
           ) : user ? (
-            /* Authenticated User Avatar & Dashboard Link */
-            <Link
-              id="header-user-dashboard-link"
-              href={dashboardHref}
-              title={`Open ${user.name || "User"} Dashboard`}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 text-left transition-all hover:border-sky-400 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-500 dark:hover:bg-slate-800"
-            >
-              {hasValidAvatar ? (
-                <img
-                  src={user.image}
-                  alt={user.name || "User Avatar"}
-                  onError={() => setImgError(true)}
-                  className="h-8 w-8 rounded-full object-cover ring-2 ring-sky-500/30"
-                />
-              ) : (
-                /* Fallback Avatar when user.image is missing or fails to load */
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white ring-2 ring-sky-500/20">
-                  {getUserInitials(user.name)}
-                </span>
-              )}
+            /* Authenticated User Avatar, Dashboard Link & Logout Button */
+            <div className="flex items-center gap-1.5">
+              <Link
+                id="header-user-dashboard-link"
+                href={dashboardHref}
+                title={`Open ${user.name || "User"} Dashboard`}
+                className="group inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 text-left transition-all hover:border-sky-400 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-500 dark:hover:bg-slate-800"
+              >
+                {hasValidAvatar ? (
+                  <img
+                    src={user.image}
+                    alt={user.name || "User Avatar"}
+                    onError={() => setImgError(true)}
+                    className="h-8 w-8 rounded-full object-cover ring-2 ring-sky-500/30"
+                  />
+                ) : (
+                  /* Fallback Avatar when user.image is missing or fails to load */
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white ring-2 ring-sky-500/20">
+                    {getUserInitials(user.name)}
+                  </span>
+                )}
 
-              <div className="hidden sm:flex flex-col leading-tight">
-                <span className="max-w-[130px] truncate text-xs font-bold text-slate-800 group-hover:text-sky-700 dark:text-slate-100 dark:group-hover:text-sky-400">
-                  {user.name || "Account"}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-sky-700 dark:text-sky-400">
-                  <LayoutDashboard className="h-3 w-3" />
-                  <span>Dashboard</span>
-                </span>
-              </div>
-            </Link>
+                <div className="hidden sm:flex flex-col leading-tight">
+                  <span className="max-w-[120px] truncate text-xs font-bold text-slate-800 group-hover:text-sky-700 dark:text-slate-100 dark:group-hover:text-sky-400">
+                    {user.name || "Account"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-sky-700 dark:text-sky-400">
+                    <LayoutDashboard className="h-3 w-3" />
+                    <span>Dashboard</span>
+                  </span>
+                </div>
+              </Link>
+
+              {/* Desktop / Tablet Logout Action */}
+              <button
+                type="button"
+                id="header-logout-btn"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                title="Logout"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950 cursor-pointer"
+              >
+                <LogOut size={15} />
+                <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+              </button>
+            </div>
           ) : (
             /* Guest Login Button */
             <Link
@@ -176,7 +215,12 @@ export default function Header() {
             <span className="sm:hidden">Book</span>
           </Link>
 
-          <MobileNavigation user={user} dashboardHref={dashboardHref} />
+          <MobileNavigation
+            user={user}
+            dashboardHref={dashboardHref}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+          />
         </div>
       </div>
     </header>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X, LayoutDashboard, LogIn } from "lucide-react";
+import { Menu, X, LayoutDashboard, LogIn, LogOut } from "lucide-react";
 
 const links = [
   { label: "Find a Doctor", href: "/doctors" },
@@ -20,7 +20,12 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export default function MobileNavigation({ user, dashboardHref = "/dashboard" }) {
+export default function MobileNavigation({
+  user,
+  dashboardHref = "/dashboard",
+  onLogout,
+  isLoggingOut = false,
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -43,40 +48,58 @@ export default function MobileNavigation({ user, dashboardHref = "/dashboard" })
           className="absolute left-0 top-full w-full border-b border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-950"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
-            {/* Authenticated user profile & dashboard shortcut */}
+            {/* Authenticated user profile, dashboard link & logout button */}
             {user ? (
-              <Link
-                href={dashboardHref}
-                onClick={() => setIsOpen(false)}
-                className="mb-1 flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/70 p-3 dark:border-sky-900 dark:bg-sky-950/50"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {user.image ? (
-                    <img
-                      src={user.image}
-                      alt={user.name || "User"}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white">
-                      {getInitials(user.name)}
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                      {user.name}
-                    </p>
-                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {user.email}
-                    </p>
+              <div className="mb-1 rounded-xl border border-sky-200 bg-sky-50/70 p-3 dark:border-sky-900 dark:bg-sky-950/50 space-y-2.5">
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {user.image ? (
+                      <img
+                        src={user.image}
+                        alt={user.name || "User"}
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white">
+                        {getInitials(user.name)}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {user.email}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white">
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>Dashboard</span>
-                </span>
-              </Link>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white">
+                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    <span>Dashboard</span>
+                  </span>
+                </Link>
+
+                {onLogout && (
+                  <button
+                    type="button"
+                    id="mobile-logout-btn"
+                    disabled={isLoggingOut}
+                    onClick={async () => {
+                      setIsOpen(false);
+                      await onLogout();
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/50 cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+                  </button>
+                )}
+              </div>
             ) : (
               <Link
                 href="/login"

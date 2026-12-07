@@ -11,6 +11,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 // Renders the DocTime sign-in card with email/password, remember me, and Google OAuth
 export default function LoginForm() {
@@ -47,6 +48,18 @@ export default function LoginForm() {
     }
 
     // Example payload ready to pass into Better Auth client:
+    try {
+      
+      const { data, error } = await authClient.signIn.email({
+    email: formData.email, // required, The email address of the user.
+    password: formData.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+    rememberMe: formData.rememberMe, // If false, the user will be signed out when the browser is closed. (optional) (default: true)
+    callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
+});
+console.log('data', data)
+    } catch (error) {
+      
+    }
     // await authClient.signIn.email({ email: formData.email, password: formData.password, rememberMe: formData.rememberMe })
     setSuccessMsg("Signed in successfully! Redirecting to your portal...");
   };
