@@ -1,4 +1,6 @@
+"use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -6,28 +8,56 @@ import {
   Stethoscope,
   Hospital,
   Siren,
+  LayoutDashboard,
 } from "lucide-react";
 
 import NavigationLink from "./navigation-link";
 import MobileNavigation from "./mobile-navigation";
 import ThemeToggle from "../theme/theme-toggle";
+import { useSession } from "@/lib/auth-client";
 
 const navigation = [
-  { label: "Find a Doctor", href: "doctors", active: true },
-  { label: "Departments", href: "departments" },
-  { label: "Services", href: "services" },
-  { label: "Patient Portal", href: "portals" },
-  { label: "Doctor Portal", href: "portals" },
+  { label: "Find a Doctor", href: "/doctors", active: true },
+  { label: "Departments", href: "/departments" },
+  { label: "Services", href: "/services" },
+  { label: "Patient Portal", href: "/portals" },
+  { label: "Doctor Portal", href: "/portals" },
 ];
 
+// Return role-specific dashboard route
+function getDashboardHref(role) {
+  // if (role === "root_admin") return "/admin/dashboard";
+  // if (role === "doctor") return "/doctor/dashboard";
+  return "/dashboard";
+}
+
+// Generate 1-2 character initials for fallback avatar
+function getUserInitials(name) {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function Header() {
+  const { data, isPending } = useSession();
+  const user = data?.user;
+  const [imgError, setImgError] = useState(false);
+
+  const dashboardHref = getDashboardHref(user?.role);
+  const hasValidAvatar = Boolean(user?.image) && !imgError;
+
   return (
-    <header className="fixed left-0 top-0 z-50 w-full border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-
+    <header
+      id="main-header"
+      className="fixed left-0 top-0 z-50 w-full border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950 transition-colors"
+    >
       {/* Emergency Bar */}
-      <div className="bg-slate-900 px-4 py-2 text-white dark:bg-black">
+      <div
+        id="emergency-top-bar"
+        className="bg-slate-900 px-4 py-2 text-white dark:bg-black"
+      >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs font-medium md:text-sm">
-
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5 font-bold tracking-wide text-red-400">
               <Siren size={16} className="animate-pulse" />
@@ -49,14 +79,12 @@ export default function Header() {
               Normal Capacity (ER Wait &lt; 15m)
             </span>
           </div>
-
         </div>
       </div>
 
       {/* Main Navigation */}
       <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
-
-        {/* Logo */}
+        {/* Brand Logo */}
         <Link href="/" className="group flex shrink-0 items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-white shadow-md shadow-sky-600/20 transition-colors group-hover:bg-sky-700">
             <Hospital size={25} strokeWidth={2.5} />
@@ -73,7 +101,10 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
           {navigation.map((item) => (
             <NavigationLink
               key={item.label}
@@ -85,21 +116,59 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Action Buttons */}
+        {/* Action Buttons & User Profile */}
         <div className="flex items-center gap-2">
-
           <ThemeToggle />
 
-          <Link
-            href="#portals"
-            className="hidden items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
-          >
-            <Stethoscope size={16} className="text-teal-600" />
-            <span>Doctor Staff Login</span>
-          </Link>
+          {/* Session loading skeleton */}
+          {isPending ? (
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+          ) : user ? (
+            /* Authenticated User Avatar & Dashboard Link */
+            <Link
+              id="header-user-dashboard-link"
+              href={dashboardHref}
+              title={`Open ${user.name || "User"} Dashboard`}
+              className="group inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 text-left transition-all hover:border-sky-400 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-500 dark:hover:bg-slate-800"
+            >
+              {hasValidAvatar ? (
+                <img
+                  src={user.image}
+                  alt={user.name || "User Avatar"}
+                  onError={() => setImgError(true)}
+                  className="h-8 w-8 rounded-full object-cover ring-2 ring-sky-500/30"
+                />
+              ) : (
+                /* Fallback Avatar when user.image is missing or fails to load */
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white ring-2 ring-sky-500/20">
+                  {getUserInitials(user.name)}
+                </span>
+              )}
 
+              <div className="hidden sm:flex flex-col leading-tight">
+                <span className="max-w-[130px] truncate text-xs font-bold text-slate-800 group-hover:text-sky-700 dark:text-slate-100 dark:group-hover:text-sky-400">
+                  {user.name || "Account"}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-sky-700 dark:text-sky-400">
+                  <LayoutDashboard className="h-3 w-3" />
+                  <span>Dashboard</span>
+                </span>
+              </div>
+            </Link>
+          ) : (
+            /* Guest Login Button */
+            <Link
+              href="/login"
+              className="hidden items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
+            >
+              <Stethoscope size={16} className="text-teal-600" />
+              <span>Doctor Staff Login</span>
+            </Link>
+          )}
+
+          {/* Book Appointment CTA */}
           <Link
-            href="#booking-console"
+            href="/#booking-console"
             className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-sky-600/20 transition-all hover:bg-sky-700 md:px-4 md:text-sm"
           >
             <CalendarDays size={17} />
@@ -107,8 +176,7 @@ export default function Header() {
             <span className="sm:hidden">Book</span>
           </Link>
 
-          <MobileNavigation />
-
+          <MobileNavigation user={user} dashboardHref={dashboardHref} />
         </div>
       </div>
     </header>

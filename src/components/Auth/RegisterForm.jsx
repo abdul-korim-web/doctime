@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import {  useRouter } from "next/navigation";
 import {
   BriefcaseMedical,
   User,
@@ -14,12 +15,15 @@ import {
   Info,
   ShieldCheck,
 } from "lucide-react";
+import { signUp, signIn, useSession } from "@/lib/auth-client";
 
 // Renders the DocTime account registration card for Patients and Doctors
 export default function RegisterForm() {
+  const router = useRouter();
   const [accountType, setAccountType] = useState("user"); // "user" | "doctor"
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -32,7 +36,30 @@ export default function RegisterForm() {
 
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+// check is Already login 
+const { data: sessionData, isPending: isSessionPending } = useSession();
+  const currentUser = sessionData?.user;
 
+  // Redirect already authenticated users away from the registration page
+  useEffect(() => {
+    if (!isSessionPending && currentUser) {
+      router.replace("/");
+    }
+  }, [isSessionPending, currentUser, router]);
+  if (isSessionPending) {
+    return (
+      <section
+        id="register-loading-state"
+        className="min-h-screen w-full bg-[#F4F7FC] dark:bg-slate-950 flex items-center justify-center p-4"
+      >
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-600 border-t-transparent" />
+      </section>
+    );
+  }
+
+  if (currentUser) {
+    return null;
+  }
   // Update text and checkbox inputs
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -43,7 +70,7 @@ export default function RegisterForm() {
     setErrorMsg("");
   };
 
-  // Validate and submit registration payload (ready for Better Auth signUp.email)
+  // Validate and submit registration payload via Better Auth signUp.email
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
@@ -59,19 +86,58 @@ export default function RegisterForm() {
       return;
     }
 
-    // Example payload ready to pass into Better Auth client:
-    // await authClient.signUp.email({ name: formData.fullName, email: formData.email, password: formData.password, ... })
-    setSuccessMsg(
-      accountType === "doctor"
-        ? "Doctor registration submitted! Your account is pending Admin Approval."
-        : "Patient account created successfully! Redirecting..."
-    );
+    setIsSubmitting(true);
+
+    try {
+      console.log("formData", formData);
+      const { data, error } = await signUp.email({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        phone: formData.phone.trim(),
+        role: accountType, // "user" or "doctor"
+      });
+
+      if (error) {
+        setErrorMsg(error.message || "Registration failed. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      setSuccessMsg(
+        accountType === "doctor"
+          ? "Doctor registration submitted! Your account is pending Admin Approval."
+          : "Patient account created successfully! Redirecting...",
+      );
+
+      setTimeout(() => {
+        router.push(accountType === "doctor" ? "/login" : "/");
+      }, 1200);
+    } catch (err) {
+      setErrorMsg("Network or server error occurred while registering.");
+      console.log("err", err);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Trigger Google OAuth sign-in via Better Auth
-  const handleGoogleRegister = () => {
-    // await authClient.signIn.social({ provider: "google" })
-    setSuccessMsg("Connecting to Google authentication...");
+  const handleGoogleRegister = async () => {
+    setErrorMsg("");
+    setSuccessMsg("");
+
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        setErrorMsg(error.message || "Google authentication failed.");
+      }
+    } catch (err) {
+      setErrorMsg("Unable to start Google sign-in.");
+    }
   };
 
   return (
@@ -346,9 +412,12 @@ export default function RegisterForm() {
           <button
             type="submit"
             id="btn-create-account"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 py-3 px-4 text-[13px] font-bold text-white shadow-xs transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 disabled:opacity-60 py-3 px-4 text-[13px] font-bold text-white shadow-xs transition-colors cursor-pointer"
           >
-            <span>Create Account</span>
+            <span>
+              {isSubmitting ? "Creating Account..." : "Create Account"}
+            </span>
             <ArrowRight className="h-4 w-4" strokeWidth={2.3} />
           </button>
         </form>
