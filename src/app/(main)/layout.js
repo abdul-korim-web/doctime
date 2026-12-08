@@ -1,8 +1,9 @@
 
-import "./globals.css";
+import ".././globals.css";
 import ThemeProvider from "@/components/theme/theme-provider";
-import Header from './../components/shared/Header';
+
 import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
 
 export const metadata = {
   title: "DocTime | Health Network",
