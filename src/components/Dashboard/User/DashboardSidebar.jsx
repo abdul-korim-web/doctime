@@ -18,7 +18,7 @@ import { signOut } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
   { id: 1, label: "Overview", href: "/dashboard", icon: LayoutGrid, active: true },
-  { id: 2, label: "My Appointments", href: "/dashboard#appointments", icon: CalendarCheck, active: false },
+  { id: 2, label: "My Appointments", href: "/dashboard/appointments", icon: CalendarCheck, active: false },
   { id: 3, label: "Medical Records", href: "/dashboard#records", icon: FileText, active: false },
   { id: 4, label: "Saved Doctors", href: "/doctors", icon: Stethoscope, active: false },
   { id: 5, label: "Profile & Settings", href: "/dashboard#profile", icon: UserCog, active: false },

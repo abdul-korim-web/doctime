@@ -2,8 +2,7 @@ import React from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import DashboardSidebar from "./DashboardSidebar";
-import DashboardTopbar from "./DashboardTopbar";
+
 import StatCardsGrid from "./StatCardsGrid";
 import AppointmentsSection from "./AppointmentsSection";
 import MedicalRecordsCard from "./MedicalRecordsCard";
@@ -88,12 +87,12 @@ export default async function DashboardPage() {
       className="min-h-screen w-full bg-gradient-to-br from-[#F4F8FD] via-[#F8FAFC] to-[#EEF4FB] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 text-[#0B1F3A] dark:text-slate-100 flex"
     >
       {/* Left Sidebar Navigation */}
-      <DashboardSidebar />
+      {/* <DashboardSidebar /> */}
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar with User Avatar & Fallback */}
-        <DashboardTopbar user={user} />
+      
 
         {/* Dashboard Content */}
         <main className="flex-1 px-4 py-6 sm:px-8 sm:py-7">
