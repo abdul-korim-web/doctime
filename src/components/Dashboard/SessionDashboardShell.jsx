@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import DashboardSidebar from "@/components/Dashboard/User/DashboardSidebar";
 import DashboardTopbar from "@/components/Dashboard/User/DashboardTopbar";
 import DoctorDashboardSidebar from "@/components/Dashboard/Doctor/DoctorDashboardSidebar";
+import AdminDashboardSidebar from "@/components/Dashboard/Admin/AdminDashboardSidebar";
 
 // Resolves authenticated session on the server inside a Suspense boundary
 export default async function SessionDashboardShell({ children }) {
@@ -17,11 +18,14 @@ export default async function SessionDashboardShell({ children }) {
   }
 
   const user = session.user;
+  const isAdmin = user.role === "admin" || user.role === "root_admin";
   const isDoctor = user.role === "doctor";
 
   return (
     <div id="dashboard-shell" className="min-h-screen flex">
-      {isDoctor ? (
+      {isAdmin ? (
+        <AdminDashboardSidebar />
+      ) : isDoctor ? (
         <DoctorDashboardSidebar user={user} />
       ) : (
         <DashboardSidebar user={user} />

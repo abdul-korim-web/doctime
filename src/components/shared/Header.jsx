@@ -28,7 +28,7 @@ const navigation = [
 
 // Return role-specific dashboard route
 function getDashboardHref(role) {
-  if (role === "root_admin") return "/admin/dashboard";
+  if (role === "root_admin" || role === "admin") return "/dashboard";
   if (role === "doctor") return "/dashboard";
   return "/dashboard";
 }

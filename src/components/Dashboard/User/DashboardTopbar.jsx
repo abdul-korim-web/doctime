@@ -3,13 +3,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Bell, Menu, CalendarClock } from "lucide-react";
+import { Plus, Bell, Menu, CalendarClock, Search } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
 import DoctorDashboardSidebar from "@/components/Dashboard/Doctor/DoctorDashboardSidebar";
+import AdminDashboardSidebar from "@/components/Dashboard/Admin/AdminDashboardSidebar";
 import ThemeToggle from "@/components/theme/theme-toggle";
 
 // Map dashboard pathname to a human-readable subtitle
-function getPageSubtitle(pathname, isDoctor) {
+function getPageSubtitle(pathname, isDoctor, isAdmin) {
+  if (isAdmin) {
+    return "Global network control, physician verification, and real-time infrastructure health";
+  }
+  if (pathname.startsWith("/dashboard/Patient-queue")) return "Patient Queue";
+  if (pathname.startsWith("/dashboard/schedule")) return "Today's Schedule";
   if (pathname.startsWith("/dashboard/appointments")) return "My Appointments";
   if (pathname.startsWith("/dashboard/records")) return "Medical Records";
   if (pathname.startsWith("/dashboard/saved-doctors")) return "Saved Doctors";
@@ -30,18 +36,21 @@ export default function DashboardTopbar({ user }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
+  const isAdmin = user?.role === "admin" || user?.role === "root_admin";
   const isDoctor = user?.role === "doctor";
-  const displayName = user?.name || (isDoctor ? "Doctor" : "General User");
-  const displayEmail = user?.email || "";
+  const displayName =
+    user?.name || (isAdmin ? "Root Administrator" : isDoctor ? "Doctor" : "General User");
+  const displayEmail = user?.email || (isAdmin ? "root.admin@doctime.org" : "");
   const showImage = Boolean(user?.image) && !imgError;
-  const subtitle = getPageSubtitle(pathname, isDoctor);
+  const subtitle = getPageSubtitle(pathname, isDoctor, isAdmin);
 
   return (
     <>
       <header
         id="dashboard-topbar"
-        className="sticky top-0 z-30 h-[70px] border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-3"
+        className="sticky top-0 z-30 min-h-[70px] border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -53,22 +62,49 @@ export default function DashboardTopbar({ user }) {
             <Menu className="h-4 w-4" />
           </button>
 
-          <div className="leading-tight">
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#0B1F3A] dark:text-white">
-              {isDoctor ? "Doctor Dashboard" : "Patient Dashboard"}
+          <div className="leading-tight min-w-0">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#0B1F3A] dark:text-white truncate">
+              {isAdmin
+                ? "System Overview"
+                : isDoctor
+                ? "Doctor Dashboard"
+                : "Patient Dashboard"}
             </h1>
-            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {isAdmin && (
+            <div className="relative hidden xl:block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search physicians, clinics, logs..."
+                aria-label="Search physicians, clinics, or logs"
+                className="w-56 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 py-1.5 pl-8 pr-3 text-xs text-[#0B1F3A] dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0284C7] focus:outline-none"
+              />
+            </div>
+          )}
+
           <ThemeToggle />
 
-          {isDoctor ? (
+          {isAdmin ? (
             <Link
-              href="/dashboard#doctor-queue"
+              href="/dashboard#quick-admin-actions"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">Add Admin / Role</span>
+              <span className="sm:hidden">Add Role</span>
+            </Link>
+          ) : isDoctor ? (
+            <Link
+              href="/dashboard/Patient-queue"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
             >
               <CalendarClock className="h-3.5 w-3.5" strokeWidth={2.3} />
@@ -121,7 +157,13 @@ export default function DashboardTopbar({ user }) {
         </div>
       </header>
 
-      {isDoctor ? (
+      {isAdmin ? (
+        <AdminDashboardSidebar
+          mobileOnly
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      ) : isDoctor ? (
         <DoctorDashboardSidebar
           user={user}
           mobileOnly

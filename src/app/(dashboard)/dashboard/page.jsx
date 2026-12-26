@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import UserDashboardLayout from "@/components/Dashboard/User/UserDashboardLayout";
 import DoctorDashboardLayout from "@/components/Dashboard/Doctor/DoctorDashboardLayout";
+import AdminDashboardLayout from "@/components/Dashboard/Admin/AdminDashboardLayout";
 
 function DashboardFallback() {
   return (
@@ -29,6 +30,10 @@ async function RoleBasedDashboard() {
   }
 
   const user = session.user;
+
+  if (user.role === "admin" || user.role === "root_admin") {
+    return <AdminDashboardLayout user={user} />;
+  }
 
   if (user.role === "doctor") {
     return <DoctorDashboardLayout user={user} />;
