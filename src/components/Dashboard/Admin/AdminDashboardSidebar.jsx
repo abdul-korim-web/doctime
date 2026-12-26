@@ -33,7 +33,7 @@ const ADMIN_NAV_ITEMS = [
     href: "/dashboard/departments",
     icon: Building2,
   },
-  { id: 5, label: "Appointments", href: "/dashboard#admin-stat-cards", icon: CalendarDays },
+  // { id: 5, label: "Appointments", href: "/dashboard#admin-stat-cards", icon: CalendarDays },
   {
     id: 6,
     label: "System Logs & Audit",
@@ -43,7 +43,7 @@ const ADMIN_NAV_ITEMS = [
   {
     id: 7,
     label: "Global Settings",
-    href: "/dashboard#system-controls",
+    href: "/dashboard/settings",
     icon: Settings,
   },
 ];
