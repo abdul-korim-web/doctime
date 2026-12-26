@@ -21,7 +21,7 @@ import { signOut } from "@/lib/auth-client";
 const DOCTOR_NAV_ITEMS = [
   { id: 1, label: "Doctor Overview", href: "/dashboard", icon: LayoutGrid },
   { id: 2, label: "Patient Queue", href: "/dashboard/Patient-queue", icon: ClipboardList },
-  { id: 3, label: "Today's Schedule", href: "/dashboard#doctor-schedule", icon: CalendarClock },
+  { id: 3, label: "Today's Schedule", href: "/dashboard/schedule", icon: CalendarClock },
   { id: 4, label: "Find Specialists", href: "/doctors", icon: Users },
   { id: 5, label: "Profile & Settings", href: "/dashboard/profile", icon: UserCog },
 ];
