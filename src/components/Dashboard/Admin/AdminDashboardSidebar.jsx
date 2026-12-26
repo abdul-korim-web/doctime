@@ -22,11 +22,11 @@ const ADMIN_NAV_ITEMS = [
   {
     id: 2,
     label: "Doctor Approvals",
-    href: "/dashboard#pending-approvals",
+    href: "/dashboard/approvals",
     icon: BadgeCheck,
     badge: 8,
   },
-  { id: 3, label: "Users & Patients", href: "/dashboard#admin-stat-cards", icon: Users },
+  { id: 3, label: "Users & Patients", href: "/dashboard/users", icon: Users },
   {
     id: 4,
     label: "Departments & Clinics",
