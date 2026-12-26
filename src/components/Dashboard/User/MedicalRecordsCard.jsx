@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { Microscope, FileText, Pill, Download } from "lucide-react";
 
 const KIND_CONFIG = {
@@ -27,9 +28,12 @@ export default function MedicalRecordsCard({ records = [] }) {
         <h2 className="text-[15px] font-bold text-[#0B1F3A] dark:text-white">
           Recent Medical Records &amp; Prescriptions
         </h2>
-        <span className="text-xs font-semibold text-[#1D63B8] dark:text-sky-400">
+        <Link
+          href="/dashboard/records"
+          className="text-xs font-semibold text-[#1D63B8] dark:text-sky-400 hover:underline"
+        >
           View All
-        </span>
+        </Link>
       </div>
 
       <div className="divide-y divide-slate-100 dark:divide-slate-800">

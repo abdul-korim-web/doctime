@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BriefcaseMedical,
   LayoutGrid,
@@ -17,11 +17,11 @@ import {
 import { signOut } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
-  { id: 1, label: "Overview", href: "/dashboard", icon: LayoutGrid, active: true },
-  { id: 2, label: "My Appointments", href: "/dashboard/appointments", icon: CalendarCheck, active: false },
-  { id: 3, label: "Medical Records", href: "/dashboard/records", icon: FileText, active: false },
-  { id: 4, label: "Saved Doctors", href: "/dashboard/saved-doctors", icon: Stethoscope, active: false },
-  { id: 5, label: "Profile & Settings", href: "/dashboard#profile", icon: UserCog, active: false },
+  { id: 1, label: "Overview", href: "/dashboard", icon: LayoutGrid },
+  { id: 2, label: "My Appointments", href: "/dashboard/appointments", icon: CalendarCheck },
+  { id: 3, label: "Medical Records", href: "/dashboard/records", icon: FileText },
+  { id: 4, label: "Saved Doctors", href: "/dashboard/saved-doctors", icon: Stethoscope },
+  { id: 5, label: "Profile & Settings", href: "/dashboard/profile", icon: UserCog },
 ];
 
 // Renders the desktop sidebar or mobile drawer and handles user sign-out
@@ -30,6 +30,7 @@ export default function DashboardSidebar({
   mobileOpen = false,
   onCloseMobile,
 }) {
+  const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -94,13 +95,18 @@ export default function DashboardSidebar({
         <nav aria-label="Dashboard Sidebar" className="p-3 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isActive =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : pathname.startsWith(item.href);
+
             return (
               <Link
                 key={item.id}
                 href={item.href}
                 onClick={onCloseMobile}
                 className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[12.5px] font-semibold transition-all ${
-                  item.active
+                  isActive
                     ? "bg-[#052946] text-white shadow-xs dark:bg-sky-600"
                     : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-[#0B1F3A] dark:hover:text-white"
                 }`}

@@ -2,9 +2,20 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Plus, Bell, Menu } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Plus, Bell, Menu, CalendarClock } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
+import DoctorDashboardSidebar from "@/components/Dashboard/Doctor/DoctorDashboardSidebar";
 import ThemeToggle from "@/components/theme/theme-toggle";
+
+// Map dashboard pathname to a human-readable subtitle
+function getPageSubtitle(pathname, isDoctor) {
+  if (pathname.startsWith("/dashboard/appointments")) return "My Appointments";
+  if (pathname.startsWith("/dashboard/records")) return "Medical Records";
+  if (pathname.startsWith("/dashboard/saved-doctors")) return "Saved Doctors";
+  if (pathname.startsWith("/dashboard/profile")) return "Profile & Settings";
+  return isDoctor ? "Doctor Overview" : "Overview";
+}
 
 // Build 1-2 character initials for avatar fallback
 function getInitials(name) {
@@ -14,14 +25,17 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-// Renders top dashboard header with quick booking action and user avatar fallback
+// Renders top dashboard header with quick action, theme toggle, and user avatar fallback
 export default function DashboardTopbar({ user }) {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  const displayName = user?.name || "General User";
+  const isDoctor = user?.role === "doctor";
+  const displayName = user?.name || (isDoctor ? "Doctor" : "General User");
   const displayEmail = user?.email || "";
   const showImage = Boolean(user?.image) && !imgError;
+  const subtitle = getPageSubtitle(pathname, isDoctor);
 
   return (
     <>
@@ -41,10 +55,10 @@ export default function DashboardTopbar({ user }) {
 
           <div className="leading-tight">
             <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#0B1F3A] dark:text-white">
-              Patient Dashboard
+              {isDoctor ? "Doctor Dashboard" : "Patient Dashboard"}
             </h1>
             <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
-              Overview
+              {subtitle}
             </p>
           </div>
         </div>
@@ -52,14 +66,25 @@ export default function DashboardTopbar({ user }) {
         <div className="flex items-center gap-2.5 sm:gap-3">
           <ThemeToggle />
 
-          <Link
-            href="/doctors"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
-            <span className="hidden sm:inline">Book Appointment</span>
-            <span className="sm:hidden">Book</span>
-          </Link>
+          {isDoctor ? (
+            <Link
+              href="/dashboard#doctor-queue"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
+            >
+              <CalendarClock className="h-3.5 w-3.5" strokeWidth={2.3} />
+              <span className="hidden sm:inline">Patient Queue</span>
+              <span className="sm:hidden">Queue</span>
+            </Link>
+          ) : (
+            <Link
+              href="/doctors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#052946] hover:bg-[#083B63] dark:bg-sky-600 dark:hover:bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">Book Appointment</span>
+              <span className="sm:hidden">Book</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -96,11 +121,20 @@ export default function DashboardTopbar({ user }) {
         </div>
       </header>
 
-      <DashboardSidebar
-        mobileOnly
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-      />
+      {isDoctor ? (
+        <DoctorDashboardSidebar
+          user={user}
+          mobileOnly
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      ) : (
+        <DashboardSidebar
+          mobileOnly
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      )}
     </>
   );
 }

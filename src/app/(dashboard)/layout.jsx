@@ -24,14 +24,14 @@ function DashboardFallback() {
 // Dashboard layout wrapping dynamic session lookup inside Suspense
 export default function DashboardRootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning >
-      <body>
-    <ThemeProvider>
-       <Suspense fallback={<DashboardFallback />}>
-        <SessionDashboardShell>{children}</SessionDashboardShell>
-      </Suspense>
-    </ThemeProvider>
-     </body>
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-white max-w-[2100px] mx-auto">
+        <ThemeProvider>
+          <Suspense fallback={<DashboardFallback />}>
+            <SessionDashboardShell>{children}</SessionDashboardShell>
+          </Suspense>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

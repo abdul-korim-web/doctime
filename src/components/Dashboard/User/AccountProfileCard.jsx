@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { SquarePen } from "lucide-react";
 
 // Server Component rendering authenticated user profile details
@@ -46,13 +47,13 @@ export default function AccountProfileCard({ user }) {
         </div>
 
         <div className="pt-2">
-          <button
-            type="button"
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 px-4 text-xs font-semibold text-[#0B1F3A] dark:text-slate-200 transition-colors cursor-pointer"
+          <Link
+            href="/dashboard/profile"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 px-4 text-xs font-semibold text-[#0B1F3A] dark:text-slate-200 transition-colors"
           >
             <SquarePen className="h-3.5 w-3.5 text-slate-500 dark:text-slate-300" />
             <span>Edit Profile</span>
-          </button>
+          </Link>
         </div>
       </div>
     </section>

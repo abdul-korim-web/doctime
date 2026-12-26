@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import DashboardSidebar from "@/components/Dashboard/User/DashboardSidebar";
-import DashboardTopbar from "./User/DashboardTopbar";
+import DashboardTopbar from "@/components/Dashboard/User/DashboardTopbar";
+import DoctorDashboardSidebar from "@/components/Dashboard/Doctor/DoctorDashboardSidebar";
 
 // Resolves authenticated session on the server inside a Suspense boundary
 export default async function SessionDashboardShell({ children }) {
@@ -15,13 +16,22 @@ export default async function SessionDashboardShell({ children }) {
     redirect("/login");
   }
 
+  const user = session.user;
+  const isDoctor = user.role === "doctor";
+
   return (
-    <div id="user-dashboard-shell" className="min-h-screen flex">
-      <DashboardSidebar user={session.user} />
+    <div id="dashboard-shell" className="min-h-screen flex">
+      {isDoctor ? (
+        <DoctorDashboardSidebar user={user} />
+      ) : (
+        <DashboardSidebar user={user} />
+      )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <DashboardTopbar user={session.user} />
-        <main className="flex-1">{children}</main>
+        <DashboardTopbar user={user} />
+        <main className="flex-1 bg-gradient-to-br from-[#F4F8FD] via-[#F8FAFC] to-[#EEF4FB] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 px-4 py-6 sm:px-8 sm:py-7">
+          {children}
+        </main>
       </div>
     </div>
   );
