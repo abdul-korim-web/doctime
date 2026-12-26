@@ -30,7 +30,7 @@ const ADMIN_NAV_ITEMS = [
   {
     id: 4,
     label: "Departments & Clinics",
-    href: "/dashboard#department-capacity",
+    href: "/dashboard/departments",
     icon: Building2,
   },
   { id: 5, label: "Appointments", href: "/dashboard#admin-stat-cards", icon: CalendarDays },
